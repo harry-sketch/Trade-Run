@@ -1,4 +1,4 @@
-import type { ITeam } from "@coinclash/packages";
+import { type ITeam, TEAM_FORMAT_CONFIG } from "@coinclash/packages";
 import Image from "next/image";
 
 interface Props {
@@ -33,6 +33,8 @@ const TeamCard = ({ team }: Props) => {
 
 	const paymentStatus =
 		PAYMENT_STATUS_CONFIG[team.transaction?.status ?? "UNAVAILABLE"];
+
+	const { tokenLimit } = TEAM_FORMAT_CONFIG[team.format];
 
 	return (
 		<article className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
@@ -98,7 +100,7 @@ const TeamCard = ({ team }: Props) => {
 					<span className="text-zinc-500">Team completion</span>
 
 					<span className="font-medium text-lime-400">
-						{team.coinGeckoIds.length}/5 Tokens
+						{team.coinGeckoIds.length}/{tokenLimit} Tokens
 					</span>
 				</div>
 
