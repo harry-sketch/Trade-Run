@@ -181,6 +181,8 @@ exports.Prisma.TransactionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   teamId: 'teamId',
+  contestEntryId: 'contestEntryId',
+  type: 'type',
   lamports: 'lamports',
   signature: 'signature',
   status: 'status',
@@ -214,6 +216,11 @@ exports.ContestStatus = exports.$Enums.ContestStatus = {
   ACTIVE: 'ACTIVE',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
+};
+
+exports.TransactionType = exports.$Enums.TransactionType = {
+  TEAM_CREATION: 'TEAM_CREATION',
+  CONTEST_JOINING: 'CONTEST_JOINING'
 };
 
 exports.TransactionStatus = exports.$Enums.TransactionStatus = {

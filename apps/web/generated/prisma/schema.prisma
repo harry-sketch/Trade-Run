@@ -85,14 +85,15 @@ model ContestToken {
 }
 
 model ContestEntry {
-  id          String   @id @default(uuid())
+  id          String       @id @default(uuid())
   teamId      String
-  team        Team     @relation(fields: [teamId], references: [id])
+  team        Team         @relation(fields: [teamId], references: [id])
   contestId   String
-  contest     Contest  @relation(fields: [contestId], references: [id])
-  totalPoints Int      @default(0)
-  joinedAt    DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  contest     Contest      @relation(fields: [contestId], references: [id])
+  transaction Transaction?
+  totalPoints Int          @default(0)
+  joinedAt    DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@unique([teamId, contestId])
   @@index([contestId, totalPoints])
@@ -104,12 +105,20 @@ enum TransactionStatus {
   FAILED
 }
 
+enum TransactionType {
+  TEAM_CREATION
+  CONTEST_JOINING
+}
+
 model Transaction {
   id                    String            @id @default(uuid())
   userId                String
   user                  User              @relation(fields: [userId], references: [id])
-  teamId                String            @unique
-  team                  Team              @relation(fields: [teamId], references: [id])
+  teamId                String?           @unique
+  team                  Team?             @relation(fields: [teamId], references: [id])
+  contestEntryId        String?           @unique
+  contestEntry          ContestEntry?     @relation(fields: [contestEntryId], references: [id])
+  type                  TransactionType   @default(TEAM_CREATION)
   lamports              BigInt
   signature             String            @unique
   status                TransactionStatus @default(PENDING)

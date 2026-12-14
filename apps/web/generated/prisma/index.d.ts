@@ -75,6 +75,14 @@ export const TransactionStatus: {
 
 export type TransactionStatus = (typeof TransactionStatus)[keyof typeof TransactionStatus]
 
+
+export const TransactionType: {
+  TEAM_CREATION: 'TEAM_CREATION',
+  CONTEST_JOINING: 'CONTEST_JOINING'
+};
+
+export type TransactionType = (typeof TransactionType)[keyof typeof TransactionType]
+
 }
 
 export type ContestFormat = $Enums.ContestFormat
@@ -88,6 +96,10 @@ export const ContestStatus: typeof $Enums.ContestStatus
 export type TransactionStatus = $Enums.TransactionStatus
 
 export const TransactionStatus: typeof $Enums.TransactionStatus
+
+export type TransactionType = $Enums.TransactionType
+
+export const TransactionType: typeof $Enums.TransactionType
 
 /**
  * ##  Prisma Client ʲˢ
@@ -6319,6 +6331,7 @@ export namespace Prisma {
     updatedAt?: boolean
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
+    transaction?: boolean | ContestEntry$transactionArgs<ExtArgs>
   }, ExtArgs["result"]["contestEntry"]>
 
   export type ContestEntrySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -6356,6 +6369,7 @@ export namespace Prisma {
   export type ContestEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
+    transaction?: boolean | ContestEntry$transactionArgs<ExtArgs>
   }
   export type ContestEntryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     team?: boolean | TeamDefaultArgs<ExtArgs>
@@ -6371,6 +6385,7 @@ export namespace Prisma {
     objects: {
       team: Prisma.$TeamPayload<ExtArgs>
       contest: Prisma.$ContestPayload<ExtArgs>
+      transaction: Prisma.$TransactionPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -6775,6 +6790,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     team<T extends TeamDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TeamDefaultArgs<ExtArgs>>): Prisma__TeamClient<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     contest<T extends ContestDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ContestDefaultArgs<ExtArgs>>): Prisma__ContestClient<$Result.GetResult<Prisma.$ContestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    transaction<T extends ContestEntry$transactionArgs<ExtArgs> = {}>(args?: Subset<T, ContestEntry$transactionArgs<ExtArgs>>): Prisma__TransactionClient<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7206,6 +7222,25 @@ export namespace Prisma {
   }
 
   /**
+   * ContestEntry.transaction
+   */
+  export type ContestEntry$transactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transaction
+     */
+    select?: TransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transaction
+     */
+    omit?: TransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransactionInclude<ExtArgs> | null
+    where?: TransactionWhereInput
+  }
+
+  /**
    * ContestEntry without action
    */
   export type ContestEntryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7248,6 +7283,8 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     teamId: string | null
+    contestEntryId: string | null
+    type: $Enums.TransactionType | null
     lamports: bigint | null
     signature: string | null
     status: $Enums.TransactionStatus | null
@@ -7260,6 +7297,8 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     teamId: string | null
+    contestEntryId: string | null
+    type: $Enums.TransactionType | null
     lamports: bigint | null
     signature: string | null
     status: $Enums.TransactionStatus | null
@@ -7272,6 +7311,8 @@ export namespace Prisma {
     id: number
     userId: number
     teamId: number
+    contestEntryId: number
+    type: number
     lamports: number
     signature: number
     status: number
@@ -7294,6 +7335,8 @@ export namespace Prisma {
     id?: true
     userId?: true
     teamId?: true
+    contestEntryId?: true
+    type?: true
     lamports?: true
     signature?: true
     status?: true
@@ -7306,6 +7349,8 @@ export namespace Prisma {
     id?: true
     userId?: true
     teamId?: true
+    contestEntryId?: true
+    type?: true
     lamports?: true
     signature?: true
     status?: true
@@ -7318,6 +7363,8 @@ export namespace Prisma {
     id?: true
     userId?: true
     teamId?: true
+    contestEntryId?: true
+    type?: true
     lamports?: true
     signature?: true
     status?: true
@@ -7416,7 +7463,9 @@ export namespace Prisma {
   export type TransactionGroupByOutputType = {
     id: string
     userId: string
-    teamId: string
+    teamId: string | null
+    contestEntryId: string | null
+    type: $Enums.TransactionType
     lamports: bigint
     signature: string
     status: $Enums.TransactionStatus
@@ -7448,6 +7497,8 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     teamId?: boolean
+    contestEntryId?: boolean
+    type?: boolean
     lamports?: boolean
     signature?: boolean
     status?: boolean
@@ -7455,13 +7506,16 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
-    team?: boolean | TeamDefaultArgs<ExtArgs>
+    team?: boolean | Transaction$teamArgs<ExtArgs>
+    contestEntry?: boolean | Transaction$contestEntryArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     userId?: boolean
     teamId?: boolean
+    contestEntryId?: boolean
+    type?: boolean
     lamports?: boolean
     signature?: boolean
     status?: boolean
@@ -7469,13 +7523,16 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
-    team?: boolean | TeamDefaultArgs<ExtArgs>
+    team?: boolean | Transaction$teamArgs<ExtArgs>
+    contestEntry?: boolean | Transaction$contestEntryArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     userId?: boolean
     teamId?: boolean
+    contestEntryId?: boolean
+    type?: boolean
     lamports?: boolean
     signature?: boolean
     status?: boolean
@@ -7483,13 +7540,16 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
-    team?: boolean | TeamDefaultArgs<ExtArgs>
+    team?: boolean | Transaction$teamArgs<ExtArgs>
+    contestEntry?: boolean | Transaction$contestEntryArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectScalar = {
     id?: boolean
     userId?: boolean
     teamId?: boolean
+    contestEntryId?: boolean
+    type?: boolean
     lamports?: boolean
     signature?: boolean
     status?: boolean
@@ -7498,30 +7558,36 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "teamId" | "lamports" | "signature" | "status" | "confirmationTimeStamp" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "teamId" | "contestEntryId" | "type" | "lamports" | "signature" | "status" | "confirmationTimeStamp" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
-    team?: boolean | TeamDefaultArgs<ExtArgs>
+    team?: boolean | Transaction$teamArgs<ExtArgs>
+    contestEntry?: boolean | Transaction$contestEntryArgs<ExtArgs>
   }
   export type TransactionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
-    team?: boolean | TeamDefaultArgs<ExtArgs>
+    team?: boolean | Transaction$teamArgs<ExtArgs>
+    contestEntry?: boolean | Transaction$contestEntryArgs<ExtArgs>
   }
   export type TransactionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
-    team?: boolean | TeamDefaultArgs<ExtArgs>
+    team?: boolean | Transaction$teamArgs<ExtArgs>
+    contestEntry?: boolean | Transaction$contestEntryArgs<ExtArgs>
   }
 
   export type $TransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Transaction"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
-      team: Prisma.$TeamPayload<ExtArgs>
+      team: Prisma.$TeamPayload<ExtArgs> | null
+      contestEntry: Prisma.$ContestEntryPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       userId: string
-      teamId: string
+      teamId: string | null
+      contestEntryId: string | null
+      type: $Enums.TransactionType
       lamports: bigint
       signature: string
       status: $Enums.TransactionStatus
@@ -7923,7 +7989,8 @@ export namespace Prisma {
   export interface Prisma__TransactionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    team<T extends TeamDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TeamDefaultArgs<ExtArgs>>): Prisma__TeamClient<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    team<T extends Transaction$teamArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$teamArgs<ExtArgs>>): Prisma__TeamClient<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    contestEntry<T extends Transaction$contestEntryArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$contestEntryArgs<ExtArgs>>): Prisma__ContestEntryClient<$Result.GetResult<Prisma.$ContestEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7956,6 +8023,8 @@ export namespace Prisma {
     readonly id: FieldRef<"Transaction", 'String'>
     readonly userId: FieldRef<"Transaction", 'String'>
     readonly teamId: FieldRef<"Transaction", 'String'>
+    readonly contestEntryId: FieldRef<"Transaction", 'String'>
+    readonly type: FieldRef<"Transaction", 'TransactionType'>
     readonly lamports: FieldRef<"Transaction", 'BigInt'>
     readonly signature: FieldRef<"Transaction", 'String'>
     readonly status: FieldRef<"Transaction", 'TransactionStatus'>
@@ -8358,6 +8427,44 @@ export namespace Prisma {
   }
 
   /**
+   * Transaction.team
+   */
+  export type Transaction$teamArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Team
+     */
+    select?: TeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Team
+     */
+    omit?: TeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamInclude<ExtArgs> | null
+    where?: TeamWhereInput
+  }
+
+  /**
+   * Transaction.contestEntry
+   */
+  export type Transaction$contestEntryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ContestEntry
+     */
+    select?: ContestEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ContestEntry
+     */
+    omit?: ContestEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ContestEntryInclude<ExtArgs> | null
+    where?: ContestEntryWhereInput
+  }
+
+  /**
    * Transaction without action
    */
   export type TransactionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8465,6 +8572,8 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     teamId: 'teamId',
+    contestEntryId: 'contestEntryId',
+    type: 'type',
     lamports: 'lamports',
     signature: 'signature',
     status: 'status',
@@ -8600,6 +8709,20 @@ export namespace Prisma {
    * Reference to a field of type 'Decimal[]'
    */
   export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'TransactionType'
+   */
+  export type EnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransactionType'>
+    
+
+
+  /**
+   * Reference to a field of type 'TransactionType[]'
+   */
+  export type ListEnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransactionType[]'>
     
 
 
@@ -8958,6 +9081,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
     team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
     contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
+    transaction?: XOR<TransactionNullableScalarRelationFilter, TransactionWhereInput> | null
   }
 
   export type ContestEntryOrderByWithRelationInput = {
@@ -8969,6 +9093,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     team?: TeamOrderByWithRelationInput
     contest?: ContestOrderByWithRelationInput
+    transaction?: TransactionOrderByWithRelationInput
   }
 
   export type ContestEntryWhereUniqueInput = Prisma.AtLeast<{
@@ -8984,6 +9109,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
     team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
     contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
+    transaction?: XOR<TransactionNullableScalarRelationFilter, TransactionWhereInput> | null
   }, "id" | "teamId_contestId">
 
   export type ContestEntryOrderByWithAggregationInput = {
@@ -9018,7 +9144,9 @@ export namespace Prisma {
     NOT?: TransactionWhereInput | TransactionWhereInput[]
     id?: StringFilter<"Transaction"> | string
     userId?: StringFilter<"Transaction"> | string
-    teamId?: StringFilter<"Transaction"> | string
+    teamId?: StringNullableFilter<"Transaction"> | string | null
+    contestEntryId?: StringNullableFilter<"Transaction"> | string | null
+    type?: EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
     lamports?: BigIntFilter<"Transaction"> | bigint | number
     signature?: StringFilter<"Transaction"> | string
     status?: EnumTransactionStatusFilter<"Transaction"> | $Enums.TransactionStatus
@@ -9026,13 +9154,16 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Transaction"> | Date | string
     updatedAt?: DateTimeFilter<"Transaction"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
+    team?: XOR<TeamNullableScalarRelationFilter, TeamWhereInput> | null
+    contestEntry?: XOR<ContestEntryNullableScalarRelationFilter, ContestEntryWhereInput> | null
   }
 
   export type TransactionOrderByWithRelationInput = {
     id?: SortOrder
     userId?: SortOrder
-    teamId?: SortOrder
+    teamId?: SortOrderInput | SortOrder
+    contestEntryId?: SortOrderInput | SortOrder
+    type?: SortOrder
     lamports?: SortOrder
     signature?: SortOrder
     status?: SortOrder
@@ -9041,29 +9172,35 @@ export namespace Prisma {
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
     team?: TeamOrderByWithRelationInput
+    contestEntry?: ContestEntryOrderByWithRelationInput
   }
 
   export type TransactionWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     teamId?: string
+    contestEntryId?: string
     signature?: string
     AND?: TransactionWhereInput | TransactionWhereInput[]
     OR?: TransactionWhereInput[]
     NOT?: TransactionWhereInput | TransactionWhereInput[]
     userId?: StringFilter<"Transaction"> | string
+    type?: EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
     lamports?: BigIntFilter<"Transaction"> | bigint | number
     status?: EnumTransactionStatusFilter<"Transaction"> | $Enums.TransactionStatus
     confirmationTimeStamp?: DateTimeNullableFilter<"Transaction"> | Date | string | null
     createdAt?: DateTimeFilter<"Transaction"> | Date | string
     updatedAt?: DateTimeFilter<"Transaction"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
-  }, "id" | "teamId" | "signature">
+    team?: XOR<TeamNullableScalarRelationFilter, TeamWhereInput> | null
+    contestEntry?: XOR<ContestEntryNullableScalarRelationFilter, ContestEntryWhereInput> | null
+  }, "id" | "teamId" | "contestEntryId" | "signature">
 
   export type TransactionOrderByWithAggregationInput = {
     id?: SortOrder
     userId?: SortOrder
-    teamId?: SortOrder
+    teamId?: SortOrderInput | SortOrder
+    contestEntryId?: SortOrderInput | SortOrder
+    type?: SortOrder
     lamports?: SortOrder
     signature?: SortOrder
     status?: SortOrder
@@ -9083,7 +9220,9 @@ export namespace Prisma {
     NOT?: TransactionScalarWhereWithAggregatesInput | TransactionScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Transaction"> | string
     userId?: StringWithAggregatesFilter<"Transaction"> | string
-    teamId?: StringWithAggregatesFilter<"Transaction"> | string
+    teamId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    contestEntryId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    type?: EnumTransactionTypeWithAggregatesFilter<"Transaction"> | $Enums.TransactionType
     lamports?: BigIntWithAggregatesFilter<"Transaction"> | bigint | number
     signature?: StringWithAggregatesFilter<"Transaction"> | string
     status?: EnumTransactionStatusWithAggregatesFilter<"Transaction"> | $Enums.TransactionStatus
@@ -9450,6 +9589,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     team: TeamCreateNestedOneWithoutContestEntriesInput
     contest: ContestCreateNestedOneWithoutContestEntriesInput
+    transaction?: TransactionCreateNestedOneWithoutContestEntryInput
   }
 
   export type ContestEntryUncheckedCreateInput = {
@@ -9459,6 +9599,7 @@ export namespace Prisma {
     totalPoints?: number
     joinedAt?: Date | string
     updatedAt?: Date | string
+    transaction?: TransactionUncheckedCreateNestedOneWithoutContestEntryInput
   }
 
   export type ContestEntryUpdateInput = {
@@ -9468,6 +9609,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneRequiredWithoutContestEntriesNestedInput
     contest?: ContestUpdateOneRequiredWithoutContestEntriesNestedInput
+    transaction?: TransactionUpdateOneWithoutContestEntryNestedInput
   }
 
   export type ContestEntryUncheckedUpdateInput = {
@@ -9477,6 +9619,7 @@ export namespace Prisma {
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transaction?: TransactionUncheckedUpdateOneWithoutContestEntryNestedInput
   }
 
   export type ContestEntryCreateManyInput = {
@@ -9506,6 +9649,7 @@ export namespace Prisma {
 
   export type TransactionCreateInput = {
     id?: string
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -9513,13 +9657,16 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTransactionsInput
-    team: TeamCreateNestedOneWithoutTransactionInput
+    team?: TeamCreateNestedOneWithoutTransactionInput
+    contestEntry?: ContestEntryCreateNestedOneWithoutTransactionInput
   }
 
   export type TransactionUncheckedCreateInput = {
     id?: string
     userId: string
-    teamId: string
+    teamId?: string | null
+    contestEntryId?: string | null
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -9530,6 +9677,7 @@ export namespace Prisma {
 
   export type TransactionUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -9537,13 +9685,16 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTransactionsNestedInput
-    team?: TeamUpdateOneRequiredWithoutTransactionNestedInput
+    team?: TeamUpdateOneWithoutTransactionNestedInput
+    contestEntry?: ContestEntryUpdateOneWithoutTransactionNestedInput
   }
 
   export type TransactionUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    contestEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -9555,7 +9706,9 @@ export namespace Prisma {
   export type TransactionCreateManyInput = {
     id?: string
     userId: string
-    teamId: string
+    teamId?: string | null
+    contestEntryId?: string | null
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -9566,6 +9719,7 @@ export namespace Prisma {
 
   export type TransactionUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -9577,7 +9731,9 @@ export namespace Prisma {
   export type TransactionUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    contestEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -10098,6 +10254,13 @@ export namespace Prisma {
     totalPoints?: SortOrder
   }
 
+  export type EnumTransactionTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.TransactionType | EnumTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumTransactionTypeFilter<$PrismaModel> | $Enums.TransactionType
+  }
+
   export type EnumTransactionStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.TransactionStatus | EnumTransactionStatusFieldRefInput<$PrismaModel>
     in?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
@@ -10105,10 +10268,22 @@ export namespace Prisma {
     not?: NestedEnumTransactionStatusFilter<$PrismaModel> | $Enums.TransactionStatus
   }
 
+  export type TeamNullableScalarRelationFilter = {
+    is?: TeamWhereInput | null
+    isNot?: TeamWhereInput | null
+  }
+
+  export type ContestEntryNullableScalarRelationFilter = {
+    is?: ContestEntryWhereInput | null
+    isNot?: ContestEntryWhereInput | null
+  }
+
   export type TransactionCountOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
     teamId?: SortOrder
+    contestEntryId?: SortOrder
+    type?: SortOrder
     lamports?: SortOrder
     signature?: SortOrder
     status?: SortOrder
@@ -10125,6 +10300,8 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     teamId?: SortOrder
+    contestEntryId?: SortOrder
+    type?: SortOrder
     lamports?: SortOrder
     signature?: SortOrder
     status?: SortOrder
@@ -10137,6 +10314,8 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     teamId?: SortOrder
+    contestEntryId?: SortOrder
+    type?: SortOrder
     lamports?: SortOrder
     signature?: SortOrder
     status?: SortOrder
@@ -10147,6 +10326,16 @@ export namespace Prisma {
 
   export type TransactionSumOrderByAggregateInput = {
     lamports?: SortOrder
+  }
+
+  export type EnumTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.TransactionType | EnumTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.TransactionType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumTransactionTypeFilter<$PrismaModel>
+    _max?: NestedEnumTransactionTypeFilter<$PrismaModel>
   }
 
   export type EnumTransactionStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -10498,6 +10687,18 @@ export namespace Prisma {
     connect?: ContestWhereUniqueInput
   }
 
+  export type TransactionCreateNestedOneWithoutContestEntryInput = {
+    create?: XOR<TransactionCreateWithoutContestEntryInput, TransactionUncheckedCreateWithoutContestEntryInput>
+    connectOrCreate?: TransactionCreateOrConnectWithoutContestEntryInput
+    connect?: TransactionWhereUniqueInput
+  }
+
+  export type TransactionUncheckedCreateNestedOneWithoutContestEntryInput = {
+    create?: XOR<TransactionCreateWithoutContestEntryInput, TransactionUncheckedCreateWithoutContestEntryInput>
+    connectOrCreate?: TransactionCreateOrConnectWithoutContestEntryInput
+    connect?: TransactionWhereUniqueInput
+  }
+
   export type TeamUpdateOneRequiredWithoutContestEntriesNestedInput = {
     create?: XOR<TeamCreateWithoutContestEntriesInput, TeamUncheckedCreateWithoutContestEntriesInput>
     connectOrCreate?: TeamCreateOrConnectWithoutContestEntriesInput
@@ -10514,6 +10715,26 @@ export namespace Prisma {
     update?: XOR<XOR<ContestUpdateToOneWithWhereWithoutContestEntriesInput, ContestUpdateWithoutContestEntriesInput>, ContestUncheckedUpdateWithoutContestEntriesInput>
   }
 
+  export type TransactionUpdateOneWithoutContestEntryNestedInput = {
+    create?: XOR<TransactionCreateWithoutContestEntryInput, TransactionUncheckedCreateWithoutContestEntryInput>
+    connectOrCreate?: TransactionCreateOrConnectWithoutContestEntryInput
+    upsert?: TransactionUpsertWithoutContestEntryInput
+    disconnect?: TransactionWhereInput | boolean
+    delete?: TransactionWhereInput | boolean
+    connect?: TransactionWhereUniqueInput
+    update?: XOR<XOR<TransactionUpdateToOneWithWhereWithoutContestEntryInput, TransactionUpdateWithoutContestEntryInput>, TransactionUncheckedUpdateWithoutContestEntryInput>
+  }
+
+  export type TransactionUncheckedUpdateOneWithoutContestEntryNestedInput = {
+    create?: XOR<TransactionCreateWithoutContestEntryInput, TransactionUncheckedCreateWithoutContestEntryInput>
+    connectOrCreate?: TransactionCreateOrConnectWithoutContestEntryInput
+    upsert?: TransactionUpsertWithoutContestEntryInput
+    disconnect?: TransactionWhereInput | boolean
+    delete?: TransactionWhereInput | boolean
+    connect?: TransactionWhereUniqueInput
+    update?: XOR<XOR<TransactionUpdateToOneWithWhereWithoutContestEntryInput, TransactionUpdateWithoutContestEntryInput>, TransactionUncheckedUpdateWithoutContestEntryInput>
+  }
+
   export type UserCreateNestedOneWithoutTransactionsInput = {
     create?: XOR<UserCreateWithoutTransactionsInput, UserUncheckedCreateWithoutTransactionsInput>
     connectOrCreate?: UserCreateOrConnectWithoutTransactionsInput
@@ -10524,6 +10745,16 @@ export namespace Prisma {
     create?: XOR<TeamCreateWithoutTransactionInput, TeamUncheckedCreateWithoutTransactionInput>
     connectOrCreate?: TeamCreateOrConnectWithoutTransactionInput
     connect?: TeamWhereUniqueInput
+  }
+
+  export type ContestEntryCreateNestedOneWithoutTransactionInput = {
+    create?: XOR<ContestEntryCreateWithoutTransactionInput, ContestEntryUncheckedCreateWithoutTransactionInput>
+    connectOrCreate?: ContestEntryCreateOrConnectWithoutTransactionInput
+    connect?: ContestEntryWhereUniqueInput
+  }
+
+  export type EnumTransactionTypeFieldUpdateOperationsInput = {
+    set?: $Enums.TransactionType
   }
 
   export type EnumTransactionStatusFieldUpdateOperationsInput = {
@@ -10538,12 +10769,24 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutTransactionsInput, UserUpdateWithoutTransactionsInput>, UserUncheckedUpdateWithoutTransactionsInput>
   }
 
-  export type TeamUpdateOneRequiredWithoutTransactionNestedInput = {
+  export type TeamUpdateOneWithoutTransactionNestedInput = {
     create?: XOR<TeamCreateWithoutTransactionInput, TeamUncheckedCreateWithoutTransactionInput>
     connectOrCreate?: TeamCreateOrConnectWithoutTransactionInput
     upsert?: TeamUpsertWithoutTransactionInput
+    disconnect?: TeamWhereInput | boolean
+    delete?: TeamWhereInput | boolean
     connect?: TeamWhereUniqueInput
     update?: XOR<XOR<TeamUpdateToOneWithWhereWithoutTransactionInput, TeamUpdateWithoutTransactionInput>, TeamUncheckedUpdateWithoutTransactionInput>
+  }
+
+  export type ContestEntryUpdateOneWithoutTransactionNestedInput = {
+    create?: XOR<ContestEntryCreateWithoutTransactionInput, ContestEntryUncheckedCreateWithoutTransactionInput>
+    connectOrCreate?: ContestEntryCreateOrConnectWithoutTransactionInput
+    upsert?: ContestEntryUpsertWithoutTransactionInput
+    disconnect?: ContestEntryWhereInput | boolean
+    delete?: ContestEntryWhereInput | boolean
+    connect?: ContestEntryWhereUniqueInput
+    update?: XOR<XOR<ContestEntryUpdateToOneWithWhereWithoutTransactionInput, ContestEntryUpdateWithoutTransactionInput>, ContestEntryUncheckedUpdateWithoutTransactionInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -10795,11 +11038,28 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumTransactionTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.TransactionType | EnumTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumTransactionTypeFilter<$PrismaModel> | $Enums.TransactionType
+  }
+
   export type NestedEnumTransactionStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.TransactionStatus | EnumTransactionStatusFieldRefInput<$PrismaModel>
     in?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumTransactionStatusFilter<$PrismaModel> | $Enums.TransactionStatus
+  }
+
+  export type NestedEnumTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.TransactionType | EnumTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TransactionType[] | ListEnumTransactionTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.TransactionType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumTransactionTypeFilter<$PrismaModel>
+    _max?: NestedEnumTransactionTypeFilter<$PrismaModel>
   }
 
   export type NestedEnumTransactionStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -10846,18 +11106,22 @@ export namespace Prisma {
 
   export type TransactionCreateWithoutUserInput = {
     id?: string
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
     confirmationTimeStamp?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    team: TeamCreateNestedOneWithoutTransactionInput
+    team?: TeamCreateNestedOneWithoutTransactionInput
+    contestEntry?: ContestEntryCreateNestedOneWithoutTransactionInput
   }
 
   export type TransactionUncheckedCreateWithoutUserInput = {
     id?: string
-    teamId: string
+    teamId?: string | null
+    contestEntryId?: string | null
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -10927,7 +11191,9 @@ export namespace Prisma {
     NOT?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
     id?: StringFilter<"Transaction"> | string
     userId?: StringFilter<"Transaction"> | string
-    teamId?: StringFilter<"Transaction"> | string
+    teamId?: StringNullableFilter<"Transaction"> | string | null
+    contestEntryId?: StringNullableFilter<"Transaction"> | string | null
+    type?: EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
     lamports?: BigIntFilter<"Transaction"> | bigint | number
     signature?: StringFilter<"Transaction"> | string
     status?: EnumTransactionStatusFilter<"Transaction"> | $Enums.TransactionStatus
@@ -10967,6 +11233,7 @@ export namespace Prisma {
 
   export type TransactionCreateWithoutTeamInput = {
     id?: string
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -10974,11 +11241,14 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTransactionsInput
+    contestEntry?: ContestEntryCreateNestedOneWithoutTransactionInput
   }
 
   export type TransactionUncheckedCreateWithoutTeamInput = {
     id?: string
     userId: string
+    contestEntryId?: string | null
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -10998,6 +11268,7 @@ export namespace Prisma {
     joinedAt?: Date | string
     updatedAt?: Date | string
     contest: ContestCreateNestedOneWithoutContestEntriesInput
+    transaction?: TransactionCreateNestedOneWithoutContestEntryInput
   }
 
   export type ContestEntryUncheckedCreateWithoutTeamInput = {
@@ -11006,6 +11277,7 @@ export namespace Prisma {
     totalPoints?: number
     joinedAt?: Date | string
     updatedAt?: Date | string
+    transaction?: TransactionUncheckedCreateNestedOneWithoutContestEntryInput
   }
 
   export type ContestEntryCreateOrConnectWithoutTeamInput = {
@@ -11066,6 +11338,7 @@ export namespace Prisma {
 
   export type TransactionUpdateWithoutTeamInput = {
     id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -11073,11 +11346,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTransactionsNestedInput
+    contestEntry?: ContestEntryUpdateOneWithoutTransactionNestedInput
   }
 
   export type TransactionUncheckedUpdateWithoutTeamInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    contestEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -11150,6 +11426,7 @@ export namespace Prisma {
     joinedAt?: Date | string
     updatedAt?: Date | string
     team: TeamCreateNestedOneWithoutContestEntriesInput
+    transaction?: TransactionCreateNestedOneWithoutContestEntryInput
   }
 
   export type ContestEntryUncheckedCreateWithoutContestInput = {
@@ -11158,6 +11435,7 @@ export namespace Prisma {
     totalPoints?: number
     joinedAt?: Date | string
     updatedAt?: Date | string
+    transaction?: TransactionUncheckedCreateNestedOneWithoutContestEntryInput
   }
 
   export type ContestEntryCreateOrConnectWithoutContestInput = {
@@ -11360,6 +11638,37 @@ export namespace Prisma {
     create: XOR<ContestCreateWithoutContestEntriesInput, ContestUncheckedCreateWithoutContestEntriesInput>
   }
 
+  export type TransactionCreateWithoutContestEntryInput = {
+    id?: string
+    type?: $Enums.TransactionType
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutTransactionsInput
+    team?: TeamCreateNestedOneWithoutTransactionInput
+  }
+
+  export type TransactionUncheckedCreateWithoutContestEntryInput = {
+    id?: string
+    userId: string
+    teamId?: string | null
+    type?: $Enums.TransactionType
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TransactionCreateOrConnectWithoutContestEntryInput = {
+    where: TransactionWhereUniqueInput
+    create: XOR<TransactionCreateWithoutContestEntryInput, TransactionUncheckedCreateWithoutContestEntryInput>
+  }
+
   export type TeamUpsertWithoutContestEntriesInput = {
     update: XOR<TeamUpdateWithoutContestEntriesInput, TeamUncheckedUpdateWithoutContestEntriesInput>
     create: XOR<TeamCreateWithoutContestEntriesInput, TeamUncheckedCreateWithoutContestEntriesInput>
@@ -11436,6 +11745,43 @@ export namespace Prisma {
     contestTokens?: ContestTokenUncheckedUpdateManyWithoutContestNestedInput
   }
 
+  export type TransactionUpsertWithoutContestEntryInput = {
+    update: XOR<TransactionUpdateWithoutContestEntryInput, TransactionUncheckedUpdateWithoutContestEntryInput>
+    create: XOR<TransactionCreateWithoutContestEntryInput, TransactionUncheckedCreateWithoutContestEntryInput>
+    where?: TransactionWhereInput
+  }
+
+  export type TransactionUpdateToOneWithWhereWithoutContestEntryInput = {
+    where?: TransactionWhereInput
+    data: XOR<TransactionUpdateWithoutContestEntryInput, TransactionUncheckedUpdateWithoutContestEntryInput>
+  }
+
+  export type TransactionUpdateWithoutContestEntryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutTransactionsNestedInput
+    team?: TeamUpdateOneWithoutTransactionNestedInput
+  }
+
+  export type TransactionUncheckedUpdateWithoutContestEntryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateWithoutTransactionsInput = {
     id?: string
     privyId: string
@@ -11490,6 +11836,29 @@ export namespace Prisma {
   export type TeamCreateOrConnectWithoutTransactionInput = {
     where: TeamWhereUniqueInput
     create: XOR<TeamCreateWithoutTransactionInput, TeamUncheckedCreateWithoutTransactionInput>
+  }
+
+  export type ContestEntryCreateWithoutTransactionInput = {
+    id?: string
+    totalPoints?: number
+    joinedAt?: Date | string
+    updatedAt?: Date | string
+    team: TeamCreateNestedOneWithoutContestEntriesInput
+    contest: ContestCreateNestedOneWithoutContestEntriesInput
+  }
+
+  export type ContestEntryUncheckedCreateWithoutTransactionInput = {
+    id?: string
+    teamId: string
+    contestId: string
+    totalPoints?: number
+    joinedAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ContestEntryCreateOrConnectWithoutTransactionInput = {
+    where: ContestEntryWhereUniqueInput
+    create: XOR<ContestEntryCreateWithoutTransactionInput, ContestEntryUncheckedCreateWithoutTransactionInput>
   }
 
   export type UserUpsertWithoutTransactionsInput = {
@@ -11560,6 +11929,35 @@ export namespace Prisma {
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
   }
 
+  export type ContestEntryUpsertWithoutTransactionInput = {
+    update: XOR<ContestEntryUpdateWithoutTransactionInput, ContestEntryUncheckedUpdateWithoutTransactionInput>
+    create: XOR<ContestEntryCreateWithoutTransactionInput, ContestEntryUncheckedCreateWithoutTransactionInput>
+    where?: ContestEntryWhereInput
+  }
+
+  export type ContestEntryUpdateToOneWithWhereWithoutTransactionInput = {
+    where?: ContestEntryWhereInput
+    data: XOR<ContestEntryUpdateWithoutTransactionInput, ContestEntryUncheckedUpdateWithoutTransactionInput>
+  }
+
+  export type ContestEntryUpdateWithoutTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    totalPoints?: IntFieldUpdateOperationsInput | number
+    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneRequiredWithoutContestEntriesNestedInput
+    contest?: ContestUpdateOneRequiredWithoutContestEntriesNestedInput
+  }
+
+  export type ContestEntryUncheckedUpdateWithoutTransactionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    teamId?: StringFieldUpdateOperationsInput | string
+    contestId?: StringFieldUpdateOperationsInput | string
+    totalPoints?: IntFieldUpdateOperationsInput | number
+    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TeamCreateManyUserInput = {
     id?: string
     name: string
@@ -11571,7 +11969,9 @@ export namespace Prisma {
 
   export type TransactionCreateManyUserInput = {
     id?: string
-    teamId: string
+    teamId?: string | null
+    contestEntryId?: string | null
+    type?: $Enums.TransactionType
     lamports: bigint | number
     signature: string
     status?: $Enums.TransactionStatus
@@ -11613,18 +12013,22 @@ export namespace Prisma {
 
   export type TransactionUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
     confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    team?: TeamUpdateOneRequiredWithoutTransactionNestedInput
+    team?: TeamUpdateOneWithoutTransactionNestedInput
+    contestEntry?: ContestEntryUpdateOneWithoutTransactionNestedInput
   }
 
   export type TransactionUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    contestEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -11635,7 +12039,9 @@ export namespace Prisma {
 
   export type TransactionUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    contestEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
     lamports?: BigIntFieldUpdateOperationsInput | bigint | number
     signature?: StringFieldUpdateOperationsInput | string
     status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
@@ -11658,6 +12064,7 @@ export namespace Prisma {
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contest?: ContestUpdateOneRequiredWithoutContestEntriesNestedInput
+    transaction?: TransactionUpdateOneWithoutContestEntryNestedInput
   }
 
   export type ContestEntryUncheckedUpdateWithoutTeamInput = {
@@ -11666,6 +12073,7 @@ export namespace Prisma {
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transaction?: TransactionUncheckedUpdateOneWithoutContestEntryNestedInput
   }
 
   export type ContestEntryUncheckedUpdateManyWithoutTeamInput = {
@@ -11730,6 +12138,7 @@ export namespace Prisma {
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     team?: TeamUpdateOneRequiredWithoutContestEntriesNestedInput
+    transaction?: TransactionUpdateOneWithoutContestEntryNestedInput
   }
 
   export type ContestEntryUncheckedUpdateWithoutContestInput = {
@@ -11738,6 +12147,7 @@ export namespace Prisma {
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transaction?: TransactionUncheckedUpdateOneWithoutContestEntryNestedInput
   }
 
   export type ContestEntryUncheckedUpdateManyWithoutContestInput = {

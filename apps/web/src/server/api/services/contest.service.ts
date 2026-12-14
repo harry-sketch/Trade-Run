@@ -2,14 +2,17 @@ import {
 	type TContestJoiningQuote,
 	TEAM_FORMAT_CONFIG,
 } from "@coinclash/packages";
+import { Prisma } from "../../../../generated/prisma";
 import { env } from "../../../env";
-import { signPaymentQuote } from "../lib/lib";
+import { signPaymentQuote, verifySolanaPayment } from "../lib/lib";
 import {
+	createContestEntryWithTransaction,
 	fetchContests,
 	getContestById,
 	getContestEntry,
 } from "../modules/contest.repository";
 import { getTeamById } from "../modules/team.repository";
+import { getTransactionBySignature } from "../modules/transaction.repository";
 
 export const getContests = async () => {
 	return await fetchContests();
@@ -101,4 +104,73 @@ export const generateContestJoiningQuote = async ({
 	const signature = signPaymentQuote(contestQuote);
 
 	return { signature, contestQuote };
+};
+
+export const verifyContestPayment = async ({
+	base58Sign,
+	quote,
+	signature,
+	userId,
+}: {
+	userId: string;
+	quote: TContestJoiningQuote;
+	signature: string;
+	base58Sign: string;
+}) => {
+	const transactionTime = await verifySolanaPayment({
+		base58Sign,
+		quote,
+		signature,
+		userId,
+	});
+
+	const dbTxns = await getTransactionBySignature(base58Sign);
+
+	if (dbTxns) {
+		if (
+			dbTxns.userId === userId &&
+			dbTxns.status === "CONFIRMED" &&
+			dbTxns.type === "CONTEST_JOINING" &&
+			dbTxns.contestEntryId &&
+			dbTxns.contestEntry?.contestId === quote.contestId &&
+			dbTxns.contestEntry.teamId === quote.teamId
+		) {
+			return dbTxns.contestEntryId;
+		} else {
+			throw new Error("Invalid existing transaction");
+		}
+	}
+
+	try {
+		const contestEntryId = await createContestEntryWithTransaction({
+			base58Sign,
+			quote,
+			transactionTime,
+		});
+
+		return contestEntryId;
+	} catch (error) {
+		if (
+			error instanceof Prisma.PrismaClientKnownRequestError &&
+			error.code === "P2002"
+		) {
+			const dbTxns = await getTransactionBySignature(base58Sign);
+
+			if (dbTxns) {
+				if (
+					dbTxns.userId === userId &&
+					dbTxns.status === "CONFIRMED" &&
+					dbTxns.type === "CONTEST_JOINING" &&
+					dbTxns.contestEntryId &&
+					dbTxns.contestEntry?.contestId === quote.contestId &&
+					dbTxns.contestEntry.teamId === quote.teamId
+				) {
+					return dbTxns.contestEntryId;
+				} else {
+					throw new Error("Invalid existing transaction");
+				}
+			}
+		}
+		throw error;
+	}
 };

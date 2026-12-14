@@ -52,7 +52,7 @@ const TeamPreview = () => {
 		isError: isFeeError,
 	} = useTeamCreationFee(isAuth);
 
-	const { executeTeamPayment } = useTeamPayment();
+	const { executePayment } = useTeamPayment();
 
 	const { uniqueTokenIds, unselectToken, clearSelectedTokens } =
 		useSelectedTokens();
@@ -92,7 +92,7 @@ const TeamPreview = () => {
 				format: selectedFormat,
 			});
 
-			const base58Sign = await executeTeamPayment({ quote });
+			const base58Sign = await executePayment({ quote });
 
 			const teamId = await createTeam({ base58Sign, quote, signature });
 

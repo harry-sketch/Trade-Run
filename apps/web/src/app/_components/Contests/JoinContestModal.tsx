@@ -2,6 +2,8 @@ import { type IContest, TEAM_FORMAT_CONFIG } from "@coinclash/packages";
 import { useState } from "react";
 import { useContestJoiningQuote } from "~/app/_hooks/useContestJoiningQuote";
 import { useMyTeams } from "~/app/_hooks/useMyTeams";
+import { useJoinContest } from "../../_hooks/useJoinContest";
+import { useTeamPayment } from "../../_hooks/useTeamPayment";
 import EligibleTeamCard from "./EligibleTeamCard";
 
 interface Props {
@@ -25,6 +27,10 @@ const JoinContestModal = ({ contest, onClose }: Props) => {
 
 	const { teams, isTeamsError, isTeamsLoading, refetchTeams } = useMyTeams();
 
+	const { executePayment } = useTeamPayment();
+
+	const { joinContest } = useJoinContest();
+
 	const { generateJoiningQuote, isGeneratingQuote } = useContestJoiningQuote();
 
 	const eligibleTeams =
@@ -43,6 +49,18 @@ const JoinContestModal = ({ contest, onClose }: Props) => {
 				contestId: contest.id,
 				teamId: selectedTeamId,
 			});
+
+			const base58Sign = await executePayment({ quote: contestQuote });
+
+			const contestEntryId = await joinContest({
+				base58Sign,
+				quote: contestQuote,
+				signature,
+			});
+
+			if (!contestEntryId) {
+				throw new Error("Errro in Joining Contest");
+			}
 		} catch (error) {
 			console.log({ error });
 		}
