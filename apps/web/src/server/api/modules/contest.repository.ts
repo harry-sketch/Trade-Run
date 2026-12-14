@@ -329,3 +329,33 @@ export const cancelContest = async (contestId: string) => {
 		where: { id: contestId, status: "UPCOMING" },
 	});
 };
+
+export const getContestsReadyToComplete = async () => {
+	const now = new Date();
+	return await db.contest.findMany({
+		where: { status: "ACTIVE", endTime: { lt: now } },
+	});
+};
+
+export const getContestStartingPrices = async (contestId: string) => {
+	return await db.contestToken.findMany({
+		select: {
+			id: true,
+			coinGeckoId: true,
+			startPrice: true,
+			startPriceCapturedAt: true,
+		},
+		where: { contestId },
+	});
+};
+
+export const getContestParticipatingTeams = async (contestId: string) => {
+	return await db.contestEntry.findMany({
+		select: {
+			id: true,
+			teamId: true,
+			team: { select: { coinGeckoIds: true } },
+		},
+		where: { contestId },
+	});
+};

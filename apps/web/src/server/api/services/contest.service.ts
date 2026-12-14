@@ -12,12 +12,22 @@ import {
 	fetchTokenPrices,
 	getContestById,
 	getContestEntry,
+	getContestParticipatingTeams,
 	getContestParticipatingTokens,
+	getContestStartingPrices,
 	getContestsReadyToStart,
 	saveContestStartingPrices,
 } from "../modules/contest.repository";
 import { getTeamById } from "../modules/team.repository";
 import { getTransactionBySignature } from "../modules/transaction.repository";
+
+export type TContestTokenScore = {
+	id: string;
+	coinGeckoId: string;
+	endPrice: number;
+	endPriceCapturedAt: Date;
+	points: number;
+};
 
 export const getContests = async () => {
 	return await fetchContests();
@@ -218,4 +228,105 @@ export const activateReadyContests = async () => {
 			console.log(error, readyContest.id);
 		}
 	}
+};
+
+export const calculateTokenPoints = ({
+	endPrice,
+	startPrice,
+}: {
+	startPrice: number;
+	endPrice: number;
+}) => {
+	if (startPrice <= 0) {
+		throw new Error("Starting price must be greater than zero");
+	}
+
+	if (!Number.isFinite(startPrice) || !Number.isFinite(endPrice)) {
+		throw new Error("Starting and ending prices must be finite numbers");
+	}
+
+	if (endPrice < 0) {
+		throw new Error("Ending price cannot be negative");
+	}
+
+	const points = Math.round((endPrice - startPrice / startPrice) * 100 * 100);
+
+	return points;
+};
+
+export const calculateContestTokenScores = async (contestId: string) => {
+	const startingPrices = await getContestStartingPrices(contestId);
+
+	if (startingPrices.length === 0) {
+		throw new Error(
+			`No starting price snapshots found for contest: ${contestId}`,
+		);
+	}
+
+	const capturedAt = new Date();
+
+	const coinGeckoIds = startingPrices.map(({ coinGeckoId }) => coinGeckoId);
+
+	const endingPrices = await fetchTokenPrices(coinGeckoIds);
+
+	const tokenScores = startingPrices.map(({ coinGeckoId, id, startPrice }) => {
+		if (startPrice === null) {
+			throw new Error(`Missing starting price for token: ${coinGeckoId}`);
+		}
+
+		const endPrice = endingPrices[coinGeckoId]?.usd;
+
+		if (endPrice === undefined) {
+			throw new Error(`Missing Ending price for token: ${coinGeckoId}`);
+		}
+
+		const points = calculateTokenPoints({
+			endPrice,
+			startPrice: startPrice.toNumber(),
+		});
+
+		return {
+			id,
+			coinGeckoId,
+			endPrice,
+			points,
+			endPriceCapturedAt: capturedAt,
+		};
+	});
+
+	return tokenScores;
+};
+
+export const calculateContestTeamScores = async ({
+	contestId,
+	tokenScores,
+}: {
+	contestId: string;
+	tokenScores: TContestTokenScore[];
+}) => {
+	const participatingTeams = await getContestParticipatingTeams(contestId);
+
+	const tokenPointsMap = new Map<string, number>(
+		tokenScores.map(({ coinGeckoId, points }) => [coinGeckoId, points]),
+	);
+
+	const teamScores = participatingTeams.map(({ id, team }) => {
+		const totalPoints = team.coinGeckoIds.reduce((acc, coinGeckoId) => {
+			const points = tokenPointsMap.get(coinGeckoId);
+
+			if (points === undefined) {
+				throw new Error(
+					`Missing points for token ${coinGeckoId} in contest entry ${id}`,
+				);
+			}
+			return acc + points;
+		}, 0);
+
+		return {
+			id,
+			totalPoints,
+		};
+	});
+
+	return teamScores;
 };
