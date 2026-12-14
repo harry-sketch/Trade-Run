@@ -1,4 +1,5 @@
 import { type IContest, TEAM_FORMAT_CONFIG } from "@coinclash/packages";
+import Link from "next/link";
 import { useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import JoinContestModal from "./JoinContestModal";
@@ -15,7 +16,7 @@ const ContestCard = ({ contest }: Props) => {
 	const tokenLimit = TEAM_FORMAT_CONFIG[contest.format].tokenLimit;
 
 	const durationInMinutes = Math.ceil(
-		(contest.endTime.getTime() - contest.startTime.getTime()) / 60_000,
+		contest.endTime.getTime() - contest.startTime.getTime() / 60_000,
 	);
 
 	const filledSopts = contest._count.contestEntries;
@@ -130,6 +131,13 @@ const ContestCard = ({ contest }: Props) => {
 								? "Contest Full"
 								: "Join Contest"}
 				</button>
+
+				<Link
+					className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:border-lime-400/40 hover:bg-lime-400/5 hover:text-lime-400"
+					href={`/contests/${contest.id}/leaderboard`}
+				>
+					View Leaderboard
+				</Link>
 			</div>
 
 			{selectedContest !== null && (

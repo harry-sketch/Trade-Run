@@ -8,6 +8,7 @@ import {
 } from "~/server/api/trpc";
 import {
 	generateContestJoiningQuote,
+	getContestDetails,
 	getContests,
 	verifyContestPayment,
 } from "../services/contest.service";
@@ -67,5 +68,11 @@ export const contestRouter = createTRPCRouter({
 			});
 
 			return contestEntryId;
+		}),
+
+	getContestById: publicProcedure
+		.input(z.object({ contestId: z.uuid() }))
+		.query(async ({ input }) => {
+			return await getContestDetails({ contestId: input.contestId });
 		}),
 });

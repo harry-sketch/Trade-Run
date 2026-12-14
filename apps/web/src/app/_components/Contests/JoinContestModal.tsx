@@ -18,8 +18,9 @@ const JoinContestModal = ({ contest, onClose }: Props) => {
 
 	const { tokenLimit } = TEAM_FORMAT_CONFIG[contest.format];
 
-	const durationInMinutes =
-		Math.ceil(contest.endTime.getTime() - contest.startTime.getTime()) / 60_000;
+	const durationInMinutes = Math.ceil(
+		contest.endTime.getTime() - contest.startTime.getTime() / 60_000,
+	);
 
 	const entryFeeSol = Number(contest.entryFee) / LAMPORTS_PER_SOL;
 

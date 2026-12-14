@@ -174,3 +174,17 @@ export const verifyContestPayment = async ({
 		throw error;
 	}
 };
+
+export const getContestDetails = async ({
+	contestId,
+}: {
+	contestId: string;
+}) => {
+	const contest = await getContestById(contestId);
+
+	if (!contest) {
+		throw new Error("Contest Not Found");
+	}
+
+	return contest;
+};

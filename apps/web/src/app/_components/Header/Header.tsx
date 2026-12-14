@@ -42,11 +42,11 @@ export const Navbar = () => {
 					</Link>
 
 					{/* <Link
-						className="text-sm font-medium text-zinc-400 hover:text-white"
-						href="/leaderboard"
-					>
-						Leaderboard
-					</Link> */}
+            className="text-sm font-medium text-zinc-400 hover:text-white"
+            href="/leaderboard"
+          >
+            Leaderboard
+          </Link> */}
 				</div>
 
 				<ConnectBtn />
