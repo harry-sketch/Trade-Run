@@ -2,7 +2,18 @@ import {
 	type TContestJoiningQuote,
 	TEAM_FORMAT_CONFIG,
 } from "@coinclash/packages";
+import { z } from "zod";
+import { env } from "~/env";
 import { db } from "../../db";
+
+export const tokenPriceSchema = z.object({
+	usd: z.number().positive(),
+	last_updated_at: z.number().int().positive(),
+});
+
+export const tokenPricesSchema = z.record(z.string(), tokenPriceSchema);
+
+export type TTokenPrices = z.infer<typeof tokenPricesSchema>;
 
 export const fetchContests = async () => {
 	const contests = await db.contest.findMany({
@@ -177,4 +188,144 @@ export const createContestEntryWithTransaction = async ({
 			isolationLevel: "Serializable",
 		},
 	);
+};
+
+export const getContestsReadyToStart = async () => {
+	const now = new Date();
+
+	const upcomingContests = await db.contest.findMany({
+		where: {
+			status: "UPCOMING",
+			startTime: { lte: now },
+			endTime: { gt: now },
+		},
+	});
+
+	return upcomingContests;
+};
+
+export const getContestParticipatingTokens = async (contestId: string) => {
+	const contestTokensids = await db.contestEntry.findMany({
+		select: {
+			team: {
+				select: {
+					coinGeckoIds: true,
+				},
+			},
+		},
+		where: {
+			contestId,
+		},
+	});
+
+	const tokenIds = contestTokensids.flatMap(
+		({ team: { coinGeckoIds } }) => coinGeckoIds,
+	);
+
+	return [...new Set(tokenIds)];
+};
+
+export const fetchTokenPrices = async (coinGeckoIds: string[]) => {
+	if (coinGeckoIds.length === 0) return {};
+
+	const params = new URLSearchParams({
+		ids: coinGeckoIds.join(","),
+		vs_currencies: "usd",
+		include_last_updated_at: "true",
+		precision: "full",
+	});
+
+	const resp = await fetch(
+		`${env.COINGECKO_API_URL}/simple/price?${params.toString()}`,
+		{
+			headers: {
+				"x-cg-pro-api-key": env.COINGECKO_API_KEY,
+			},
+		},
+	);
+
+	if (!resp.ok) {
+		throw new Error(`Error in API ${resp.status}`);
+	}
+
+	const data = await resp.json();
+
+	const parsedData = tokenPricesSchema.parse(data);
+
+	const missingTokenIds = coinGeckoIds.filter((id) => !parsedData[id]);
+
+	if (missingTokenIds.length > 0) {
+		throw new Error(`Missing token prices: ${missingTokenIds.join(", ")}`);
+	}
+
+	const nowInSeconds = Math.floor(Date.now() / 1000);
+
+	const staleTokenIds = coinGeckoIds.filter((id) => {
+		const lastUpdatedTime = parsedData[id]?.last_updated_at;
+
+		if (!lastUpdatedTime) return true;
+
+		const diff = nowInSeconds - lastUpdatedTime;
+
+		if (diff > 60) return true;
+
+		return false;
+	});
+
+	if (staleTokenIds.length > 0) {
+		throw new Error(`Stale Tokens ${staleTokenIds.join(", ")}`);
+	}
+
+	return parsedData;
+};
+
+export const saveContestStartingPrices = async ({
+	contestId,
+	tokenPrices,
+}: {
+	contestId: string;
+	tokenPrices: TTokenPrices;
+}) => {
+	const capturedAt = new Date();
+
+	const modifiedData = Object.entries(tokenPrices).map(([key, value]) => ({
+		contestId,
+		coinGeckoId: key,
+		startPrice: value.usd,
+		startPriceCapturedAt: capturedAt,
+	}));
+
+	const result = await db.$transaction(async (tx) => {
+		await tx.contestToken.createMany({
+			data: modifiedData,
+			skipDuplicates: true,
+		});
+
+		const updatedContest = await tx.contest.updateMany({
+			data: {
+				status: "ACTIVE",
+			},
+			where: {
+				id: contestId,
+				status: "UPCOMING",
+				startTime: { lte: capturedAt },
+				endTime: { gt: capturedAt },
+			},
+		});
+
+		if (updatedContest.count === 0) {
+			throw new Error(`Failed to activate contest:${contestId}`);
+		}
+
+		return updatedContest.count;
+	});
+
+	return result;
+};
+
+export const cancelContest = async (contestId: string) => {
+	return await db.contest.updateMany({
+		data: { status: "CANCELLED" },
+		where: { id: contestId, status: "UPCOMING" },
+	});
 };

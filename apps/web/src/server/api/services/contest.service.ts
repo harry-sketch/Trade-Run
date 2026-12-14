@@ -6,10 +6,15 @@ import { Prisma } from "../../../../generated/prisma";
 import { env } from "../../../env";
 import { signPaymentQuote, verifySolanaPayment } from "../lib/lib";
 import {
+	cancelContest,
 	createContestEntryWithTransaction,
 	fetchContests,
+	fetchTokenPrices,
 	getContestById,
 	getContestEntry,
+	getContestParticipatingTokens,
+	getContestsReadyToStart,
+	saveContestStartingPrices,
 } from "../modules/contest.repository";
 import { getTeamById } from "../modules/team.repository";
 import { getTransactionBySignature } from "../modules/transaction.repository";
@@ -187,4 +192,30 @@ export const getContestDetails = async ({
 	}
 
 	return contest;
+};
+
+export const activateReadyContests = async () => {
+	const readyContests = await getContestsReadyToStart();
+
+	for (const readyContest of readyContests) {
+		try {
+			const readyContestId = readyContest.id;
+
+			const coinGeckoIds = await getContestParticipatingTokens(readyContestId);
+
+			if (coinGeckoIds.length === 0) {
+				await cancelContest(readyContestId);
+				continue;
+			}
+
+			const tokenPrices = await fetchTokenPrices(coinGeckoIds);
+
+			await saveContestStartingPrices({
+				contestId: readyContestId,
+				tokenPrices,
+			});
+		} catch (error) {
+			console.log(error, readyContest.id);
+		}
+	}
 };
