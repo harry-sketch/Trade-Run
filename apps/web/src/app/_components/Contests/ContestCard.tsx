@@ -1,11 +1,17 @@
 import { type IContest, TEAM_FORMAT_CONFIG } from "@coinclash/packages";
+import { useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
+import JoinContestModal from "./JoinContestModal";
 
 interface Props {
 	contest: IContest;
 }
 
+const LAMPORTS_PER_SOL = 1_000_000_000;
+
 const ContestCard = ({ contest }: Props) => {
+	const [selectedContest, setSelectedContest] = useState<IContest | null>(null);
+
 	const tokenLimit = TEAM_FORMAT_CONFIG[contest.format].tokenLimit;
 
 	const durationInMinutes = Math.ceil(
@@ -18,21 +24,12 @@ const ContestCard = ({ contest }: Props) => {
 
 	const filledPercentage = (filledSopts / contest.size) * 100;
 
-	const LAMPORTS_PER_SOL = 1_000_000_000;
-
 	const entryFeeSol = Number(contest.entryFee) / LAMPORTS_PER_SOL;
 
 	const prizePoolSol = Number(contest.prizePool) / LAMPORTS_PER_SOL;
 
 	const startCountdown = useCountdown(contest.startTime);
 	const endCountdown = useCountdown(contest.endTime);
-
-	console.log({
-		entryFee: contest.entryFee,
-		prizePool: contest.prizePool,
-		entryFeeType: typeof contest.entryFee,
-		prizePoolType: typeof contest.prizePool,
-	});
 
 	return (
 		<article className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
@@ -121,8 +118,8 @@ const ContestCard = ({ contest }: Props) => {
 				</div>
 
 				<button
-					className="w-full rounded-lg bg-lime-400 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
-					disabled
+					className="w-full cursor-pointer rounded-lg bg-lime-400 px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+					onClick={() => setSelectedContest(contest)}
 					type="button"
 				>
 					{endCountdown.isExpired
@@ -134,6 +131,13 @@ const ContestCard = ({ contest }: Props) => {
 								: "Join Contest"}
 				</button>
 			</div>
+
+			{selectedContest !== null && (
+				<JoinContestModal
+					contest={contest}
+					onClose={() => setSelectedContest(null)}
+				/>
+			)}
 		</article>
 	);
 };

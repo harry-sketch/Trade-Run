@@ -1,4 +1,5 @@
 import z from "zod";
+import type { TContestJoiningQuote } from "./contest";
 
 export const paymentQuoteSchema = z.object({
   teamName: z.string().trim().min(1).max(30),
@@ -14,3 +15,5 @@ export const paymentQuoteSchema = z.object({
 });
 
 export type TPaymentQuote = z.infer<typeof paymentQuoteSchema>;
+
+export type TSignedPaymentQuote = TPaymentQuote | TContestJoiningQuote;

@@ -11,12 +11,11 @@ import TeamsWalletDisconnected from "./TeamsWalletDisconnected";
 const SKELETON_IDS = ["team-1", "team-2", "team-3"];
 
 const TeamsList = () => {
-	const { isConnected, ready, connect } = useTradeWallet();
+	const { connect, ready, isConnected } = useTradeWallet();
 
 	const isAuth = ready && isConnected;
 
-	const { isTeamsError, isTeamsLoading, refetchTeams, teams } =
-		useMyTeams(isAuth);
+	const { isTeamsError, isTeamsLoading, refetchTeams, teams } = useMyTeams();
 
 	return (
 		<>

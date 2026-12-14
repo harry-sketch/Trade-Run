@@ -1,4 +1,4 @@
-import type { TPaymentQuote } from "@coinclash/packages";
+import type { TSignedPaymentQuote } from "@coinclash/packages";
 import { useSignAndSendTransaction } from "@privy-io/react-auth/solana";
 import {
 	appendTransactionMessageInstructions,
@@ -23,7 +23,7 @@ export const useTeamPayment = () => {
 
 	const utils = api.useUtils();
 
-	const executeTeamPayment = async ({ quote }: { quote: TPaymentQuote }) => {
+	const executePayment = async ({ quote }: { quote: TSignedPaymentQuote }) => {
 		if (!wallet) {
 			throw new Error("No Wallet found");
 		}
@@ -105,5 +105,5 @@ export const useTeamPayment = () => {
 		}
 	};
 
-	return { executeTeamPayment };
+	return { executePayment };
 };

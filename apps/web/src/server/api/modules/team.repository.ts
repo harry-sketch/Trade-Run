@@ -62,3 +62,24 @@ export const getTeamsByUserId = async (userId: string) => {
 
 	return teams;
 };
+
+export const getTeamById = async (teamId: string) => {
+	return await db.team.findUnique({
+		select: {
+			id: true,
+			userId: true,
+			name: true,
+			format: true,
+			coinGeckoIds: true,
+			transaction: {
+				select: {
+					status: true,
+				},
+			},
+		},
+
+		where: {
+			id: teamId,
+		},
+	});
+};

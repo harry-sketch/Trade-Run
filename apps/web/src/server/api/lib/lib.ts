@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { TPaymentQuote } from "@coinclash/packages";
+import type { TPaymentQuote, TSignedPaymentQuote } from "@coinclash/packages";
 import { env } from "~/env";
 
-export const signPaymentQuote = (input: TPaymentQuote) => {
+export const signPaymentQuote = (input: TSignedPaymentQuote) => {
 	const hmac = createHmac("sha256", env.PAYMENT_QUOTE_SECRET);
 
 	hmac.update(JSON.stringify(input));
